@@ -8,6 +8,9 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import argparse
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 # ================== CONFIGURAÇÕES ==================
@@ -213,13 +216,19 @@ def main():
     # Empresas que serão usadas
     if empresa_param.lower() in ("todas", "all", ""):
         empresas_selecionadas = empresas_login
-        sufixo_emp = "todas_empresas"
+        sufixo_emp = ""
     else:
         empresas_selecionadas = [empresa_param]
-        sufixo_emp = empresa_param.replace("@", "_").replace(".", "_")
+        sufixo_emp = (
+            empresa_param.replace("@", "_")
+            .replace(".", "_")
+            .replace(" ", "_")
+        )
 
-    sufixo_linha = "todas_linhas" if linha is None else f"linha_{linha}"
-    sufixo_arquivo = f"{sufixo_emp}_{sufixo_linha}"
+    sufixo_linha = "" if linha is None else f"linha_{linha}"
+
+    partes_sufixo = [parte for parte in (sufixo_emp, sufixo_linha) if parte]
+    sufixo_arquivo = "_".join(partes_sufixo)
 
     # Loop por data
     for data_consulta in lista_datas:
@@ -236,7 +245,10 @@ def main():
             "empresas": {},
         }
 
-        for empresa in empresas_selecionadas:
+        total_empresas = len(empresas_selecionadas)
+        empresas_processadas = 0
+
+        for idx, empresa in enumerate(empresas_selecionadas, start=1):
             for tentativa in range(1, MAX_TENTATIVAS + 1):
                 try:
                     dados = buscar_dados_empresa(
@@ -260,6 +272,19 @@ def main():
             else:
                 print(f"     Falha definitiva para empresa {empresa}")
                 resultado["empresas"][empresa] = {"erro": "falha_apos_retentativas"}
+
+            empresas_processadas += 1
+            if empresas_processadas % 5 == 0 and idx < total_empresas:
+                print(
+                    f"\n>>> Processadas {empresas_processadas} empresas. Renovando token para continuar as consultas...\n"
+                )
+                try:
+                    novo_token, _ = obter_identificacao_login(session)
+                    token = novo_token
+                except Exception as e:
+                    print(
+                        f"Erro ao renovar token após {empresas_processadas} empresas: {e}"
+                    )
 
         salvar_backup(resultado, data_consulta, sufixo=sufixo_arquivo)
 
