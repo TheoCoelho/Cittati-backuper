@@ -1,6 +1,3 @@
-Aqui está um **README.md profissional, claro e completo**, perfeito para colocar na raiz do projeto.
-
----
 
 # 📦 Cittati Backup System
 
