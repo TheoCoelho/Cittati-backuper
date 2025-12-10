@@ -9,6 +9,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import argparse
 from dotenv import load_dotenv
+from Compactador import compacta_backups_em_lotes
 
 load_dotenv()
 
@@ -287,6 +288,8 @@ def main():
                     )
 
         salvar_backup(resultado, data_consulta, sufixo=sufixo_arquivo)
+
+    compacta_backups_em_lotes()
 
 
 if __name__ == "__main__":

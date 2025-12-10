@@ -5,7 +5,7 @@
 
 ## 📦 Conteúdo do repositório
 
-- `Backup_Cittati.py` – Backup flexível por data única ou intervalo, com filtros de empresa e linha.
+- `Backup_Cittati.py` – Backup flexível por data única ou intervalo, com filtros de empresa e linha e compactação automática quando existir sequência de 10 dias.
 - `Diario.py` – Rotina diária (usa o dia anterior por padrão) com renovação automática de token e compactação de lotes.
 - `Compactador.py` – Reprocessa a pasta `backups_cittati/` e gera arquivos `.zip` de 10 em 10 dias.
 - `backups_cittati/` – Saída padrão dos backups em `.txt` (JSON).
@@ -70,6 +70,8 @@ Argumentos disponíveis:
 - `--inicio-fim YYYYMMDD YYYYMMDD` – Executa de forma inclusiva entre as datas.
 - `--empresa` – E-mail retornado no login. Use `todas` para consultar todas as que seu usuário possui acesso.
 - `--linha` – Código da linha. Use `todas` para trazer todas.
+
+> **Nota:** Depois de salvar cada dia, o script executa automaticamente a mesma rotina de compactação usada no `Diario.py`. Assim que houver 10 arquivos consecutivos em `backups_cittati/`, um `.zip` é gerado e os arquivos individuais daquele bloco são removidos.
 
 ### 2. Rotina diária (`Diario.py`)
 
